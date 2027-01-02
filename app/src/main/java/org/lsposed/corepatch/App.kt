@@ -10,9 +10,20 @@ import io.github.libxposed.service.XposedServiceHelper.OnServiceListener
 class App : Application(), OnServiceListener {
 
     companion object {
-        var rwPrefs: SharedPreferences? = null
-        var mService: XposedService? = null
-        var reloadListener: () -> Unit = {}
+        @Volatile var rwPrefs: SharedPreferences? = null
+        @Volatile var mService: XposedService? = null
+        @Volatile var reloadListener: () -> Unit = {}
+
+        fun isServiceAvailable(): Boolean {
+            val service = mService ?: return false
+            val preferences = rwPrefs ?: return false
+            return try {
+                "system" in service.scope && service === mService && preferences === rwPrefs
+            } catch (_: RuntimeException) {
+                // The binder may die between reading mService and querying its scope.
+                false
+            }
+        }
     }
 
     override fun attachBaseContext(base: Context?) {
@@ -22,14 +33,16 @@ class App : Application(), OnServiceListener {
 
     override fun onServiceBind(service: XposedService) {
         synchronized(this) {
+            rwPrefs = null
             mService = service
-            rwPrefs = service.getRemotePreferences("conf")
+            rwPrefs = runCatching { service.getRemotePreferences("conf") }.getOrNull()
             reloadListener()
         }
     }
 
     override fun onServiceDied(service: XposedService) {
         synchronized(this) {
+            if (mService !== service) return
             mService = null
             rwPrefs = null
             reloadListener()

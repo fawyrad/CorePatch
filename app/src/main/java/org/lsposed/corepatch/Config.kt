@@ -2,8 +2,28 @@ package org.lsposed.corepatch
 
 import org.lsposed.corepatch.App.Companion.rwPrefs
 import org.lsposed.corepatch.XposedHelper.prefs
+import java.util.Collections
 
 object Config {
+    const val BLACKLIST_APPS = "blacklist_apps"
+    @Volatile private var hookBlacklist: Set<String> = emptySet()
+
+    /** UI preferences and hook preferences are distinct libxposed endpoints. */
+    fun getBlacklistedApps(): Set<String> =
+        rwPrefs?.getStringSet(BLACKLIST_APPS, emptySet())?.toSet() ?: emptySet()
+
+    fun setBlacklistedApps(packages: Set<String>): Boolean =
+        rwPrefs?.edit()?.putStringSet(BLACKLIST_APPS, packages.toSet())?.commit() ?: false
+
+    fun loadHookBlacklistedApps() {
+        hookBlacklist = Collections.unmodifiableSet(
+            prefs.getStringSet(BLACKLIST_APPS, emptySet())?.toSet() ?: emptySet()
+        )
+    }
+
+    // One boot snapshot keeps per-call guards consistent with the global field.
+    fun getHookBlacklistedApps(): Set<String> = hookBlacklist
+
     const val BYPASS_DOWNGRADE = "downgrade"
     const val BYPASS_MIN_SDK = "bypass_min_sdk"
     const val BYPASS_VERIFICATION = "bypass_verification"

@@ -22,7 +22,11 @@ object ReconcilePackageUtilsHook : BaseHook() {
             reconcilePackageUtilsClazz.declaredMethods.first { m -> m.name == "reconcilePackages" }
         if (!XposedHelper.deoptimize(reconcilePackagesMethod)) log("failed to deoptimize reconcilePackages")
 
-        if (Config.isBypassDigestEnabled() && Config.isBypassSharedUserEnabled()) {
+        // This is a process-wide field, not a per-call hook. Never set it while
+        // any app is excluded: a callback guard cannot undo a global relaxation.
+        // Blacklist changes therefore require a system_server restart (reboot).
+        if (Config.getHookBlacklistedApps().isEmpty() &&
+            Config.isBypassDigestEnabled() && Config.isBypassSharedUserEnabled()) {
             reconcilePackageUtilsClazz.declaredFields.firstOrNull { field -> field.name == "ALLOW_NON_PRELOADS_SYSTEM_SHAREDUIDS" }
                 ?.let { field ->
                     setStaticBoolean(field, true)

@@ -3,6 +3,7 @@ package org.lsposed.corepatch
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.Gravity
@@ -12,7 +13,6 @@ import android.view.ViewGroup.LayoutParams
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
-import org.lsposed.corepatch.App.Companion.mService
 import org.lsposed.corepatch.App.Companion.reloadListener
 import org.lsposed.corepatch.adapter.MultiTypeListAdapter
 import org.lsposed.corepatch.data.SwitchData
@@ -20,6 +20,11 @@ import org.lsposed.corepatch.data.SwitchData
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        showContent()
+    }
+
+    override fun onResume() {
+        super.onResume()
         reloadListener = {
             runOnUiThread {
                 showContent()
@@ -29,8 +34,8 @@ class MainActivity : Activity() {
     }
 
     private fun showContent() {
-        val service = mService
-        if (service == null || "system" !in service.scope) {
+        invalidateOptionsMenu()
+        if (!App.isServiceAvailable()) {
             setContentView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -131,6 +136,9 @@ class MainActivity : Activity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menu.add(Menu.NONE, R.string.blacklist_apps, Menu.NONE, R.string.blacklist_apps).apply {
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        }
         menu.add(Menu.NONE, R.string.hide_launcher_icon, Menu.NONE, R.string.hide_launcher_icon).apply {
             isCheckable = true
             setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
@@ -139,6 +147,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.string.blacklist_apps).isEnabled = App.isServiceAvailable()
         val component = ComponentName(this, "$packageName.LauncherAlias")
         menu.findItem(R.string.hide_launcher_icon).isChecked =
             packageManager.getComponentEnabledSetting(component) ==
@@ -147,6 +156,12 @@ class MainActivity : Activity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.string.blacklist_apps) {
+            if (App.isServiceAvailable()) {
+                startActivity(Intent(this, BlacklistAppsActivity::class.java))
+            }
+            return true
+        }
         if (item.itemId == R.string.hide_launcher_icon) {
             val component = ComponentName(this, "$packageName.LauncherAlias")
             val hidden = packageManager.getComponentEnabledSetting(component) ==
@@ -175,8 +190,8 @@ class MainActivity : Activity() {
         false
     }
 
-    override fun onStop() {
-        super.onStop()
+    override fun onPause() {
+        super.onPause()
         reloadListener = {}
     }
 }

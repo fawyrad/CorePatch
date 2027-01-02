@@ -38,7 +38,11 @@ class XposedMain : XposedModule() {
 
         XposedHelper.setHostClassLoader(param.classLoader)
 
+        Config.loadHookBlacklistedApps()
+
         printAllConfig()
+
+        BlacklistContextHooks.init()
 
         val hooks = listOf(
             ApkSignatureVerifierHook,

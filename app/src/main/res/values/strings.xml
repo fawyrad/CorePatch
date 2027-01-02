@@ -32,4 +32,17 @@
     <string name="bypass_block">Bypass installation blocklist</string>
     <string name="bypass_block_summary">Bypass blocklists on devices such as Nothing Phone.</string>
     <string name="hide_launcher_icon">Hide launcher icon</string>
+    <string name="blacklist_apps">Blacklist Apps</string>
+    <string name="blacklist_apps_save">Save</string>
+    <string name="blacklist_apps_summary">Select apps to exclude from CorePatch. Selected apps appear first. Save and restart the device to apply changes.</string>
+    <string name="blacklist_apps_shared_user_notice">The global shared-user override is disabled for all apps while the blacklist is not empty. Operations affecting a shared UID containing an excluded app also keep system behavior.</string>
+    <string name="blacklist_apps_loading">Loading installed apps…</string>
+    <string name="blacklist_apps_empty">No installed apps found.</string>
+    <string name="blacklist_apps_search_hint">Search apps or packages</string>
+    <string name="blacklist_apps_no_matches">No apps match your search.</string>
+    <string name="blacklist_apps_load_failed">The installed app list could not be loaded. Reopen this screen to try again.</string>
+    <string name="blacklist_apps_not_installed">%1$s · Not installed</string>
+    <string name="blacklist_apps_service_unavailable">The Xposed service is unavailable. Changes cannot be saved.</string>
+    <string name="blacklist_apps_save_failed">The blacklist could not be saved. Try again when the Xposed service is available.</string>
+    <string name="blacklist_apps_saved">Blacklist saved. Restart the device for changes to take effect.</string>
 </resources>

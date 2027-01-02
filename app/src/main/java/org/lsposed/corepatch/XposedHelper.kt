@@ -56,7 +56,12 @@ object XposedHelper {
         val beforeCallback: BeforeCallback = {},
         val afterCallback: AfterCallback = {},
     ) : XposedInterface.Hooker {
-        override fun intercept(chain: XposedInterface.Chain): Any? {
+        override fun intercept(chain: XposedInterface.Chain): Any? =
+            BlacklistGuard.withCall(chain) { excluded ->
+                if (excluded) chain.proceed() else interceptEnabled(chain)
+            }
+
+        private fun interceptEnabled(chain: XposedInterface.Chain): Any? {
             var result: Any? = null
             var throwable: Throwable? = null
             var skipped = false
